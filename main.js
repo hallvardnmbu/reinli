@@ -303,20 +303,38 @@ try {
     const arkiv = psets.find((s) => s.setName === "Arkiv");
 
     if (arkiv) {
-      infoProps.innerHTML = arkiv.props
-        .map(({ name, value }) => {
-          const linkedValue = value.replace(
-            /(https?:\/\/[^\s]+)/g,
-            '<a href="$1" target="_blank" rel="noopener noreferrer">Referanse</a>'
-          );
-          return `<div class="info-prop">
-            <span class="info-key">${name}</span>
-            <span class="info-val">${linkedValue}</span>
-          </div>`;
+      infoProps.replaceChildren(
+        ...arkiv.props.map(({ name, value }) => {
+          const row = document.createElement("div");
+          row.className = "info-prop";
+
+          const keyEl = document.createElement("span");
+          keyEl.className = "info-key";
+          keyEl.textContent = name;
+
+          const valEl = document.createElement("span");
+          valEl.className = "info-val";
+          for (const part of String(value).split(/(https?:\/\/[^\s]+)/g)) {
+            if (/^https?:\/\/[^\s]+$/.test(part)) {
+              const a = document.createElement("a");
+              a.href = part;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = "Referanse";
+              valEl.appendChild(a);
+            } else if (part) {
+              valEl.appendChild(document.createTextNode(part));
+            }
+          }
+
+          row.append(keyEl, valEl);
+          return row;
         })
-        .join("");
+      );
     } else {
-      infoProps.innerHTML = "<p>Ingen arkivinformasjon tilgjengelig.</p>";
+      const p = document.createElement("p");
+      p.textContent = "Ingen arkivinformasjon tilgjengelig.";
+      infoProps.replaceChildren(p);
     }
 
     infoPanel.classList.remove("hidden");
